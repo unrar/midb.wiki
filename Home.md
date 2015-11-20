@@ -6,3 +6,4 @@ These are the articles we're working on.
 * [[How to set up an API for your project]]
 * [[MIDB Developers]]
 * [[How to customize MIDB?|How to customize MIDB]]
+* [[How does MIDB authentication work?|Authentication]]
