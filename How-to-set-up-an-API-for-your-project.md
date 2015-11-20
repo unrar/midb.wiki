@@ -109,3 +109,6 @@ puts res.body
 puts c.delete("http://localhost:8083/orders/2").body
 ```
 For more details about authentication, see [[Authentication]]!
+
+## Coming soon!
+When v2.0.0 is released, we'll add a guide on how to customize this API. What if you want the price to be displayed like `{"price": "$13"}` rather than `{"price": 13}`? **Hooks, mate**! (hint: a soon-to-come `MIDB::API::Hooks.field_format(field_name)` hook)
