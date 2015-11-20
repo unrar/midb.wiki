@@ -3,6 +3,6 @@ This is the `midb` wiki. We're still building it, but it aims to offer a detaile
 ## Index
 These are the articles we're working on.
 
-* [How to set up an API for your project|Home]
-* [MIDB Developers]
-* [How to customize MIDB?]
+* [[How to set up an API for your project|Home]]
+* [[MIDB Developers]]
+* [[How to customize MIDB?]]
