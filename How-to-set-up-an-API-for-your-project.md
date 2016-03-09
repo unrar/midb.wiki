@@ -1,7 +1,7 @@
-This how-to uses [midb v1.1.0](https://github.com/unrar/midb/releases/tag/v1.1.0). Wondering how the heck you should use MIDB to set up a quick API for your project? This is how.
+This how-to uses [midb v2.0.0](https://github.com/unrar/midb/releases/tag/v2.0.0). Wondering how the heck you should use MIDB to set up a quick API for your project? This is how.
 
 ## Setting up your environment
-For this guide, we're assuming you have a local MySQL database named `enterprise`, with two tables: `customers`, a row of which would look like this `(id: 1, customer_name: "John", customer_age: 30)`; and an `orders` table which looks like this `(id: 1, customer_id: 1, product: "Jacket", price: 30). We're working locally, so the server is `localhost`, the username `api` and the password `api`. 
+For this guide, we're assuming you have a local MySQL database named `enterprise`, with two tables: `customers`, a row of which would look like this `(id: 1, customer_name: "John", customer_age: 30)`; and an `orders` table which looks like this `(id: 1, customer_id: 1, product: "Jacket", price: 30)`. We're working locally, so the server is `localhost`, the username `api` and the password `api`. 
 
 Say you want your api to run on localhost, and to be somewhat like this: `http://localhost/customers/1` => `{1: {name: "John", age: 30}}` and `http://localhost/orders/1` => `{1: {product: "Jacket", price: 30, customer: "John"}}`.
 
@@ -24,7 +24,15 @@ And you might want to change the default **private** API key:
 
     $ midb set api:key my-enterprise-is-top-secret
 
-That's it, you're ready to work with your API!
+But, do you really want to let anyone send a GET request to your enterprise's API? You can set the privacy of each method (by default, POST, PUT and DELETE methods are private):
+
+    $ midb set privacy:get true
+
+If you want people to only be able to run GET requests, you can set a different API key for this method, so you don't have to give out your actual key:
+
+    $ midb set api:getkey im-only-a-getter
+
+All set, then!
 
 ## Creating the JSON schemes
 Now you just need to create a few JSON files that tell MIDB how the hell the API should behave. Each json file under the `./json` directory represents an endpoint. The thing is that you want to specify which fields the API should retrieve and how it should name them. This scheme has to be under an `"id"` tree.
@@ -77,8 +85,12 @@ require 'cgi'
 require 'uri'
 
 # See "Authentication" in the wiki to learn more about this
-def create_header(body)
-  key = "my-enterprise-is-top-secret" ## Our API key!
+def create_header(body, get=false)
+  unless get
+    key = "my-enterprise-is-top-secret" ## Our API key!
+  else
+    key = "im-only-a-getter" # Different key for GET requests
+  end  
   signature = URI.encode_www_form(body) # Turns the POST params into an encoded query string
   hmac = HMAC::SHA1.new(key)
   hmac.update(signature)
@@ -88,10 +100,12 @@ end
 c = HTTPClient.new
 
 # Get all of the entries
-puts c.get("http://localhost:8083/customers").body
+gheader = create_header("customers", true)
+puts c.get("http://localhost:8083/customers", body="customers", header=gheader).body
 
 # Get one order
-puts c.get("http://localhost:8083/orders/1").body
+gheader2 = create_header("orders", true)
+puts c.get("http://localhost:8083/orders/1", body="customers", header=gheader2).body
 
 # Insert a new order
 body = {"product" => "Chair", "price" => 13, "customer" => "John"}
@@ -106,7 +120,8 @@ res = c.put("http://localhost:8083/orders/2/", body=body, header=header)
 puts res.body
 
 # Remove the order because it's too expensive
-puts c.delete("http://localhost:8083/orders/2").body
+header = create_header("orders")
+puts c.delete("http://localhost:8083/orders/2", body="orders", header=header).body
 ```
 For more details about authentication, see [[Authentication]]!
 
